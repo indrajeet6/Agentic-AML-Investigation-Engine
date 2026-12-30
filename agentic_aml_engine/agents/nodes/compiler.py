@@ -36,8 +36,14 @@ def compiler_node(state: AgentState) -> AgentState:
     disposition = raw_output.get("recommended_disposition", "ESCALATE_L2")
     confidence_score = float(raw_output.get("confidence_score", 0.85))
 
+    rule_triggered = (
+        alert_input.get("rule_triggered", "AML rule")
+        if isinstance(alert_input, dict)
+        else getattr(alert_input, "rule_triggered", "AML rule")
+    )
+
     sar_narrative = (
-        f"1. Subject Overview: Subject account {subject_account_id} triggered an AML alert under the {alert_input.get('rule_triggered', 'AML rule')} scenario.\n"
+        f"1. Subject Overview: Subject account {subject_account_id} triggered an AML alert under the {rule_triggered} scenario.\n"
         f"2. Chronological Summary: The activity is concentrated in a short time window and the ledger shows abnormal velocity relative to the 90-day baseline.\n"
         f"3. Method of Operation: The pattern matches {primary_typology.lower().replace('_', ' ')} behavior, with rapid movement and repeated related entities.\n"
         f"4. Graph Findings: Connected entities and shared identifiers highlight a closed cluster with linkage to the subject account and same-device or same-IP exposure.\n"

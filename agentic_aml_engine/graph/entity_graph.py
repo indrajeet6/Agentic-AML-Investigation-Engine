@@ -84,7 +84,11 @@ def extract_2_hop_context(graph: Any, subject_account_id: str) -> Dict[str, Any]
 
     circular_loops_detected = False
     try:
-        circular_loops_detected = nx.is_directed_acyclic_graph(graph) is False if nx is not None else False
+        if nx is not None and hasattr(nx, "cycle_basis") and subject_account_id in graph:
+            ego_nodes = [subject_account_id, *connected]
+            subgraph = graph.subgraph(ego_nodes)
+            cycles = nx.cycle_basis(subgraph)
+            circular_loops_detected = any(subject_account_id in cycle for cycle in cycles)
     except Exception:
         circular_loops_detected = False
 
